@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Excel Uploader</title>
+    <style>
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; }
+        .card { max-width: 560px; padding: 1.5rem; border: 1px solid #e5e7eb; border-radius: 8px; }
+        .row { margin-top: 1rem; }
+        .btn { background: #2563eb; color: white; padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; }
+        .btn:hover { background: #1d4ed8; }
+        .meta { margin-top: 1rem; padding: 0.75rem; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 6px; }
+        label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+        input[type="file"] { display: block; }
+    </style>
+    <script>
+        function humanFileSize(bytes) {
+            const thresh = 1024;
+            if (Math.abs(bytes) < thresh) return bytes + ' B';
+            const units = ['KB','MB','GB','TB','PB','EB','ZB','YB'];
+            let u = -1;
+            do { bytes /= thresh; ++u; } while (Math.abs(bytes) >= thresh && u < units.length - 1);
+            return bytes.toFixed(1) + ' ' + units[u];
+        }
+        function onFileChange(input) {
+            const file = input.files && input.files[0];
+            const el = document.getElementById('client-size');
+            if (!file || !el) return;
+            el.textContent = 'Selected: ' + file.name + ' (' + humanFileSize(file.size) + ')';
+        }
+    </script>
+    </head>
+<body>
+    <div class="card">
+        <h2>Upload Excel file to see its size</h2>
+        <form method="post" enctype="multipart/form-data" class="row">
+            {% csrf_token %}
+            <label for="id_file">Excel file</label>
+            {{ form.file }}
+            <div id="client-size" class="meta" aria-live="polite"></div>
+            <div class="row">
+                <button type="submit" class="btn">Upload</button>
+            </div>
+        </form>
+
+        {% if file_name %}
+            <div class="meta">
+                <div><strong>Server received:</strong> {{ file_name }}</div>
+                <div><strong>Size (bytes):</strong> {{ file_size_bytes }}</div>
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        (function(){
+            const input = document.getElementById('id_file');
+            if (input) input.addEventListener('change', function(){ onFileChange(this); });
+        })();
+    </script>
+</body>
+</html>
+
+
